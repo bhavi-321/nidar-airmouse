@@ -1,0 +1,6 @@
+# Optional (./install.sh --ml): YOLO on an NVIDIA GPU. About 6 GB. Installed without dependencies, so that
+# pip cannot replace the OpenCV and numpy that ROS needs.
+torch==2.14.1
+torchvision==0.29.1
+ultralytics==8.4.239
+ultralytics-thop==2.2.5

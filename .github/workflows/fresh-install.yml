@@ -1,0 +1,20 @@
+# Installs everything on an empty Ubuntu 24.04 computer, to prove that the README still works.
+# Start it by hand: GitHub > Actions > fresh install > Run workflow. Do it after every change to versions.env.
+name: fresh install
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make room
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - run: ./install.sh
+      - name: Unit tests
+        run: source env.sh && python -m pytest -q src/nidar_sim/test
+      - name: Logs
+        if: failure()
+        run: tail -n 60 logs/*.log

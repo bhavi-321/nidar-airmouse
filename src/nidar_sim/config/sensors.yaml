@@ -1,0 +1,61 @@
+# Where each sensor sits on the simulated drone, and its data sheet values. sensors.launch.py publishes these frames.
+# sim/models/nidar_x500/model.sdf has the same numbers: change both.
+# base_link is the drone's centre: x forward, y left, z up. xyz in metres, rpy in radians, positive pitch looks down.
+
+airframe:
+  base: x500                 # PX4 x500 Gazebo model (motor-to-motor 0.49 m diag, 0.279 m props)
+  prop_radius: 0.140
+  guard_radius: 0.165        # guard ring clears the prop tip by 25 mm (Brief s2: full guards)
+  guard_height: 0.035
+  guard_z: 0.060             # rotor plane, relative to base_link
+  rotor_xy: 0.174            # motor positions (+/-x, +/-y)
+
+rplidar_c1:                  # Slamtec RPLIDAR C1 (DS: approach doc s4)
+  frame: rplidar_link
+  xyz: [0.0, 0.0, 0.17]      # on a mast, scan plane clear of props and guards
+  rpy: [0.0, 0.0, 0.0]
+  rate_hz: 10                # DS: 8-12 Hz, typical 10 Hz
+  samples: 500               # DS: 0.72 deg angular resolution -> 360/0.72
+  range_min: 0.05            # DS: 0.05 m
+  range_max: 12.0            # DS: 12 m (white), 6 m (black)
+  range_resolution: 0.015    # DS: 15 mm
+  noise_std: 0.01            # DS: +/-30 mm accuracy ~ 3 sigma
+  gz_topic: /nidar/rplidar/scan
+
+oakd_lite:                   # Luxonis OAK-D Lite (DS: approach doc s4, Luxonis specs)
+  frame: oakd_link
+  xyz: [0.17, 0.0, 0.03]     # front of the body
+  rpy: [0.0, 0.4363, 0.0]    # 25 deg down: at 1.5 m alt the floor is visible from 1.44 m
+                             # (15 deg: only from 2.05 m -> lying survivors in 2x2 m rooms
+                             # are missed); standing people still seen to chest height
+  rgb:                       # IMX214, HFOV ~69 deg
+    hfov: 1.204
+    width: 1280              # streamed resolution (sensor 4208x3120)
+    height: 720
+    rate_hz: 30
+    near: 0.1
+    far: 20.0
+    gz_topic: /nidar/oakd/rgb/image
+  depth:                     # OV7251 stereo pair, HFOV ~73 deg
+    hfov: 1.274
+    width: 640
+    height: 480
+    rate_hz: 15
+    near: 0.35               # OAK-D Lite min depth ~35 cm at 640p
+    far: 10.0
+    gz_topic: /nidar/oakd/depth/image
+
+mtf01:                       # MicoAir MTF-01 optical flow + ToF rangefinder (wired to PX4)
+  # PX4's gz_bridge looks for these exact link/sensor names:
+  #   flow:  link flow_link,          sensor optical_flow (+ camera flow_camera)
+  #   range: link lidar_sensor_link,  sensor lidar
+  xyz: [0.03, 0.0, -0.10]    # belly, looking straight down
+  flow_hfov: 0.733           # DS: 42 deg
+  flow_rate_hz: 50
+  flow_noise: 0.01           # image noise stddev (0-1). A noise-free still image makes
+                             # PX4's SITL flow plugin report quality 0 on the ground,
+                             # so EKF2 never starts flow fusion and blind-lands at liftoff.
+  flow_near: 0.02            # camera near clip (m); stock model uses 0.10 (> pad height)
+  range_min: 0.02            # DS: 2 cm
+  range_max: 8.0             # DS: 8 m
+  range_rate_hz: 50

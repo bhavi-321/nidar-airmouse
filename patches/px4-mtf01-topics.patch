@@ -1,0 +1,20 @@
+diff --git a/src/modules/uxrce_dds_client/dds_topics.yaml b/src/modules/uxrce_dds_client/dds_topics.yaml
+index 7cc39d1..fc999a6 100644
+--- a/src/modules/uxrce_dds_client/dds_topics.yaml
++++ b/src/modules/uxrce_dds_client/dds_topics.yaml
+@@ -5,6 +5,15 @@
+ #####
+ publications:
+ 
++  # NIDAR: the MTF-01's raw measurements, which PX4 does not send by default
++  - topic: /fmu/out/vehicle_optical_flow
++    type: px4_msgs::msg::VehicleOpticalFlow
++    rate_limit: 50.
++
++  - topic: /fmu/out/distance_sensor
++    type: px4_msgs::msg::DistanceSensor
++    rate_limit: 50.
++
+   - topic: /fmu/out/register_ext_component_reply
+     type: px4_msgs::msg::RegisterExtComponentReply
+ 
