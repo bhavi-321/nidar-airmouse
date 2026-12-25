@@ -31,11 +31,16 @@ param set-default EKF2_OF_QMIN_GND 255   # no flow fusion on the ground: if it s
 param set-default EKF2_RNG_CTRL 2        # always fuse the rangefinder
 param set-default EKF2_HGT_REF 2         # height reference = range (flat indoor floor;
                                          # indoor baro is disturbed by prop wash)
+param set-default EKF2_RNG_GATE 1.0      # a sudden jump is rubble below, not the drone sinking. Measured over a 0.36 m
+                                         # pile: climbs 0.46 m with the default (5.0), at most 0.18 m with 1.0
 param set-default EKF2_MIN_RNG 0.05
 param set-default EKF2_RNG_POS_X 0.03    # sensor offset from CoG (FRD), matches model
 param set-default EKF2_RNG_POS_Z 0.10
 param set-default EKF2_OF_POS_X 0.03  # flow sensor offset too: without Z, EKF2 uses the CoG
 param set-default EKF2_OF_POS_Z 0.10  # height and overestimates every distance (measured +9 %)
+
+# ---- Position from the LiDAR map (your SLAM): 1 = horizontal position + 8 = heading. Unused while nothing is sent
+param set-default EKF2_EV_CTRL 9
 param set-default SIM_GZ_EN_FLOW 1
 param set-default SIM_GZ_EN_LIDAR 1
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the whole simulation: Gazebo, PX4, the agent and the sensors in ROS 2. Leave it open, Ctrl+C stops everything.
 #   scripts/start.sh [WORLD] [--rviz] [--light] [--qgc]
-#     WORLD    nidar_airfield (default), nidar_sensor_lab or nidar_maze
+#     WORLD    nidar_airfield (default), nidar_sensor_lab, nidar_practice or nidar_maze
 #     --rviz   also show the sensors in RViz
 #     --light  smaller camera pictures, 5 per second: for computers without a working NVIDIA card
 #     --qgc    you open QGroundControl yourself, so don't start the stand-in ground station

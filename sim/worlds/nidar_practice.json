@@ -1,0 +1,568 @@
+{
+ "spec": {
+  "cells_x": 5,
+  "cells_y": 5,
+  "cell_m": 1.0,
+  "wall_height_m": 2.4384,
+  "wall_thickness_m": 0.05,
+  "room_cells": 2,
+  "n_rooms": 1,
+  "n_survivors": 1,
+  "room_two_door_prob": 0.3,
+  "dead_end_braid": 0.35,
+  "n_debris": 0,
+  "debris_max_h_m": 0.4,
+  "entry_side": "S",
+  "entry_index": null,
+  "launch_pad_m": 0.6096,
+  "launch_offset_m": 1.2,
+  "roof_net": true,
+  "seed": 1
+ },
+ "frame": "ENU, metres; maze spans (0,0)-(W,H); cell (i,j) label = letter(i)+str(j+1)",
+ "size_m": [
+  5.0,
+  5.0
+ ],
+ "entry": {
+  "cell": [
+   2,
+   0
+  ],
+  "label": "C1",
+  "side": "S"
+ },
+ "launch_pad": {
+  "x": 2.5,
+  "y": -1.2,
+  "size_m": 0.6096,
+  "yaw": 1.5708
+ },
+ "rooms": [
+  {
+   "id": 0,
+   "x": 3,
+   "y": 3,
+   "size": 2,
+   "doors": [
+    [
+     3,
+     3,
+     "S"
+    ]
+   ],
+   "cells": [
+    "D4",
+    "D5",
+    "E4",
+    "E5"
+   ]
+  }
+ ],
+ "survivors": [
+  {
+   "id": 1,
+   "room": 0,
+   "cell": [
+    4,
+    3
+   ],
+   "label": "E4",
+   "x": 4.623,
+   "y": 3.894,
+   "yaw": -1.4623,
+   "posture": "standing",
+   "model": "Standing person",
+   "origin_x": 4.713,
+   "origin_y": 3.899,
+   "cells": [
+    "E4",
+    "E5"
+   ],
+   "footprint": [
+    0.38,
+    0.576
+   ]
+  }
+ ],
+ "debris": [],
+ "cells": [
+  {
+   "cell": [
+    0,
+    0
+   ],
+   "label": "A1",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": false,
+    "S": true,
+    "W": true
+   },
+   "open": [
+    "N",
+    "E"
+   ]
+  },
+  {
+   "cell": [
+    1,
+    0
+   ],
+   "label": "B1",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": true,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    2,
+    0
+   ],
+   "label": "C1",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": false,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "E",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    3,
+    0
+   ],
+   "label": "D1",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": false,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "E",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    4,
+    0
+   ],
+   "label": "E1",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": true,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "N",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    0,
+    1
+   ],
+   "label": "A2",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": false,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "N",
+    "E",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    1,
+    1
+   ],
+   "label": "B2",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": false,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "E",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    2,
+    1
+   ],
+   "label": "C2",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": false,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "E",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    3,
+    1
+   ],
+   "label": "D2",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": true,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "N",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    4,
+    1
+   ],
+   "label": "E2",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": true,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "N",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    0,
+    2
+   ],
+   "label": "A3",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": false,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "E",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    1,
+    2
+   ],
+   "label": "B3",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": false,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "E",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    2,
+    2
+   ],
+   "label": "C3",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": true,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "N",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    3,
+    2
+   ],
+   "label": "D3",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": false,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "N",
+    "E",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    4,
+    2
+   ],
+   "label": "E3",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": true,
+    "S": false,
+    "W": false
+   },
+   "open": [
+    "S",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    0,
+    3
+   ],
+   "label": "A4",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": false,
+    "S": true,
+    "W": true
+   },
+   "open": [
+    "N",
+    "E"
+   ]
+  },
+  {
+   "cell": [
+    1,
+    3
+   ],
+   "label": "B4",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": true,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "N",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    2,
+    3
+   ],
+   "label": "C4",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": false,
+    "E": true,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "N",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    3,
+    3
+   ],
+   "label": "D4",
+   "type": "room",
+   "room": 0,
+   "walls": {
+    "N": false,
+    "E": false,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "N",
+    "E",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    4,
+    3
+   ],
+   "label": "E4",
+   "type": "room",
+   "room": 0,
+   "walls": {
+    "N": false,
+    "E": true,
+    "S": true,
+    "W": false
+   },
+   "open": [
+    "N",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    0,
+    4
+   ],
+   "label": "A5",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": true,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    1,
+    4
+   ],
+   "label": "B5",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": false,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "E",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    2,
+    4
+   ],
+   "label": "C5",
+   "type": "corridor",
+   "room": null,
+   "walls": {
+    "N": true,
+    "E": true,
+    "S": false,
+    "W": false
+   },
+   "open": [
+    "S",
+    "W"
+   ]
+  },
+  {
+   "cell": [
+    3,
+    4
+   ],
+   "label": "D5",
+   "type": "room",
+   "room": 0,
+   "walls": {
+    "N": true,
+    "E": false,
+    "S": false,
+    "W": true
+   },
+   "open": [
+    "E",
+    "S"
+   ]
+  },
+  {
+   "cell": [
+    4,
+    4
+   ],
+   "label": "E5",
+   "type": "room",
+   "room": 0,
+   "walls": {
+    "N": true,
+    "E": true,
+    "S": false,
+    "W": false
+   },
+   "open": [
+    "S",
+    "W"
+   ]
+  }
+ ],
+ "open": false
+}

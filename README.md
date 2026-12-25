@@ -89,7 +89,8 @@ You are set up. Ctrl+C in terminal 1 stops everything.
 | `source env.sh` | **first, in every new terminal** (not needed for the `scripts/*.sh` commands) |
 | `scripts/start.sh` | simulator on the airfield |
 | `scripts/start.sh nidar_sensor_lab --rviz` | a room with walls, and all sensors shown in RViz |
-| `scripts/start.sh nidar_maze --rviz` | the maze |
+| `scripts/start.sh nidar_practice --rviz` | a small maze, 5 x 5 m, with one person |
+| `scripts/start.sh nidar_maze --rviz` | the maze, 15 x 15 m, with six people |
 | `scripts/start.sh --light` | smaller, slower camera pictures, for computers without an NVIDIA card |
 | `scripts/start.sh --qgc` | when you use QGroundControl: start this first, then open QGroundControl |
 | `scripts/build.sh` | build after changing or adding a package. Then `source env.sh` again |
@@ -104,7 +105,8 @@ small stand-in ground station runs, because PX4 doesn't arm without one.
 
 ## 4. What you can use in your code
 
-The simulated drone `nidar_x500` has the sensors of our real one and no GPS.
+The simulated drone `nidar_x500` has the sensors and the size of our real one (565 mm from guard to guard, 365 mm from motor to motor) and no GPS.
+Its weight and motors are still those of PX4's x500.
 
 | Topic | Type | Rate | |
 |---|---|---|---|
@@ -118,13 +120,15 @@ The simulated drone `nidar_x500` has the sensors of our real one and no GPS.
 | `/fmu/out/...` | `px4_msgs` | | everything else PX4 sends |
 | `/fmu/in/...` | `px4_msgs` | | commands to PX4, see [examples/hover.py](examples/hover.py) |
 
-Four things that cost everybody an afternoon once:
+Five things that cost everybody an afternoon once:
 
 - **Topic names have versions.** It is `/fmu/out/vehicle_status_v1`, not `/fmu/out/vehicle_status`. `hover.py` has a small function
   for it.
 - **PX4 topics need "best effort".** Use `qos_profile_sensor_data` when you subscribe, otherwise nothing arrives.
 - **PX4 uses other axes than ROS.** PX4: x north, y east, **z down**. ROS: x east, y north, z up. `nidar_sim.frames` converts.
 - **Use simulated time** in nodes that use sensor data: `--ros-args -p use_sim_time:=true`.
+- **Don't trust PX4's height above rubble.** At its edge PX4 believes wrong distances to the floor and keeps the error: in our flights up to
+  73 cm, once into the roof net of the maze. Compare it with the raw distance in `/fmu/out/distance_sensor`.
 
 Frames: `odom` → `base_link` (x forward, y left, z up) → `rplidar_link`, `oakd_link` → `oakd_rgb_optical_frame`, `flow_link`,
 `lidar_sensor_link`. Positions are in [src/nidar_sim/config/sensors.yaml](src/nidar_sim/config/sensors.yaml).
@@ -178,6 +182,8 @@ Run `scripts/check.sh` first. Then:
 | You see | Do this |
 |---|---|
 | `PX4 gives no position: starting it again` | Nothing. PX4 1.17 sometimes gets stuck while starting, and `start.sh` repeats it |
+| `/fmu/out/battery_status` stops, PX4 says `Battery unhealthy` | Restart `start.sh`. A timer inside PX4's simulator sometimes hangs |
+| `test_sim.py`: `WRONG /oakd/rgb/image_raw`, about half the pictures | Start without `--rviz` for this test: both together are a lot of data |
 | `port 8888 is in use` | An agent from another project is running. Close it |
 | `another PX4 simulator is running` | Close it. If no window is left: `pkill -x px4` |
 | `ros2 topic list` shows no `/fmu` topics | `source env.sh` in that terminal. Is `start.sh` still running? |
