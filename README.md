@@ -62,31 +62,28 @@ scripts/check.sh
 
 ## 2. First flight
 
-**Terminal 1:** start the simulator and leave it open.
+Maximize your terminal window, then start the simulator:
 
 ```bash
 cd ~/nidar-airmouse
 scripts/start.sh
 ```
 
-Gazebo opens with the drone. Wait for the green `READY`.
-
-**Terminal 2:**
+Gazebo opens with the drone, and the terminal splits into panes. Wait for the green `READY` in the top left pane. Then click the pane
+below it, "your commands", and type:
 
 ```bash
-cd ~/nidar-airmouse
-source env.sh
 python scripts/test_sim.py       # does every sensor arrive in ROS 2?
 python examples/hover.py         # take off to 1.5 m, hover for 10 s, land
 ```
 
-You are set up. Ctrl+C in terminal 1 stops everything.
+You are set up. To stop everything, click the bottom left pane and type `tmux kill-server`, then press Enter.
 
 ## 3. Every day
 
 | | |
 |---|---|
-| `source env.sh` | **first, in every new terminal** (not needed for the `scripts/*.sh` commands) |
+| `source env.sh` | **first, in every new terminal** (not needed for the `scripts/*.sh` commands and in the "your commands" pane) |
 | `scripts/start.sh` | simulator on the airfield |
 | `scripts/start.sh nidar_sensor_lab --rviz` | a room with walls, and all sensors shown in RViz |
 | `scripts/start.sh nidar_practice --rviz` | a small maze, 5 x 5 m, with one person |
@@ -96,6 +93,30 @@ You are set up. Ctrl+C in terminal 1 stops everything.
 | `scripts/build.sh` | build after changing or adding a package. Then `source env.sh` again |
 | `scripts/px4.sh param show EKF2_OF_CTRL` | read a PX4 parameter. Any other PX4 command works the same way |
 | `scripts/check.sh` | is my computer set up correctly? |
+
+`--rviz`, `--light` and `--qgc` work with every world and can be combined. Stop the simulator before you start another world.
+
+**The panes.** `start.sh` uses tmux to show the logs live while the simulator runs:
+
+```
+window "sim"                                window "more"
+┌ simulator ──────┬ PX4 ────────────┐       ┌ agent ────────────────────────────┐
+├ your commands ──┼ sensors ────────┤       ├ Gazebo ───────────────────────────┤
+└─────────────────┴─────────────────┘       └───────────────────────────────────┘
+```
+
+| Do this | To |
+|---|---|
+| Click a pane, turn the mouse wheel | select it, scroll back |
+| Ctrl+B, then `n` | go to the other window |
+| Ctrl+B, then `z` | make one pane full size, and back |
+| Ctrl+C in the "simulator" pane, then Enter | **stop everything** |
+| Ctrl+B, then `d` | leave the panes, the simulator keeps running. `scripts/start.sh` brings them back |
+
+**Closing the terminal window doesn't stop the simulator.** Enter `tmux kill-server` in the "your commands" pane.
+
+The real work is in `scripts/start_config.sh`, which `start.sh` runs in the "simulator" pane. It takes the same options and also works
+on its own, without panes.
 
 Python files you only edit don't need a new build.
 
@@ -181,14 +202,15 @@ Run `scripts/check.sh` first. Then:
 
 | You see | Do this |
 |---|---|
-| `PX4 gives no position: starting it again` | Nothing. PX4 1.17 sometimes gets stuck while starting, and `start.sh` repeats it |
-| `/fmu/out/battery_status` stops, PX4 says `Battery unhealthy` | Restart `start.sh`. A timer inside PX4's simulator sometimes hangs |
+| `PX4 gives no position: starting it again` | Nothing. PX4 1.17 sometimes gets stuck while starting, and the script repeats it |
+| `/fmu/out/battery_status` stops, PX4 says `Battery unhealthy` | Restart the simulator. A timer inside PX4's simulator sometimes hangs |
 | `test_sim.py`: `WRONG /oakd/rgb/image_raw`, about half the pictures | Start without `--rviz` for this test: both together are a lot of data |
+| `already running` | The simulator still runs, maybe without a window. `scripts/start.sh` without options shows it |
 | `port 8888 is in use` | An agent from another project is running. Close it |
 | `another PX4 simulator is running` | Close it. If no window is left: `pkill -x px4` |
-| `ros2 topic list` shows no `/fmu` topics | `source env.sh` in that terminal. Is `start.sh` still running? |
+| `ros2 topic list` shows no `/fmu` topics | `source env.sh` in that terminal. Is the simulator still running? |
 | Topics are listed, but no data arrives | "best effort" is missing, see [4](#4-what-you-can-use-in-your-code) |
-| `PX4 is not ready to arm` | The message lists PX4's reasons. Restart `start.sh` if the drone lies on its side |
+| `PX4 is not ready to arm` | The message lists PX4's reasons. Restart the simulator if the drone lies on its side |
 | `package 'my_package' not found` | `scripts/build.sh`, then `source env.sh` |
 | `_ARRAY_API not found`, `numpy` errors | You are not in the environment: `source env.sh` |
 | The computer freezes or `Killed` during the installation | Too little memory: `JOBS=2 ./install.sh` |
@@ -196,8 +218,8 @@ Run `scripts/check.sh` first. Then:
 | `its driver doesn't work` (NVIDIA) | Often after an Ubuntu update. `sudo apt update && sudo apt full-upgrade`, then restart. Still broken: `sudo ubuntu-drivers install`, then restart |
 | Teammates can't see my topics | Intended: every simulation stays on its own computer, so nobody flies somebody else's drone |
 
-Logs are in `logs/`: `install_*.log`, `px4.log`, `gazebo.log`, `agent.log`, `sensors.log`. When you ask for help, send the output of
-`scripts/check.sh` and the last lines of the right log.
+Logs are in `logs/`: `install_*.log`, `px4.log`, `gazebo.log`, `agent.log`, `sensors.log`. **The next start overwrites them.**
+When you ask for help, send the output of `scripts/check.sh` and the last lines of the right log.
 
 **Start over:** delete `deps`, `.venv`, `build` and `install`, then run `./install.sh`. **Remove everything:** delete the folder.
 
@@ -209,7 +231,7 @@ install.sh              installs everything
 env.sh                  the environment for a terminal
 config/                 package lists
 patches/                our one change to PX4: it also sends the MTF-01's raw data
-scripts/                start, build, check, test
+scripts/                start (start.sh runs start_config.sh), build, check, test
 examples/hover.py       a complete small flight
 sim/                    the drone, its PX4 settings (airframes) and the worlds
 src/px4_msgs/           PX4's message definitions (Git submodule)
