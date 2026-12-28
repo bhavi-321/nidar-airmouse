@@ -1,4 +1,4 @@
-"""For start.sh: exit code 0 as soon as PX4 sends its position steadily."""
+"""For start_config.sh: exit code 0 as soon as PX4 sends its position steadily."""
 import sys
 import time
 
