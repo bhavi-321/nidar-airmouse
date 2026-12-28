@@ -113,7 +113,7 @@ window "sim"                                window "more"
 | Ctrl+C in the "simulator" pane, then Enter | **stop everything** |
 | Ctrl+B, then `d` | leave the panes, the simulator keeps running. `scripts/start.sh` brings them back |
 
-**Closing the terminal window doesn't stop the simulator.** Enter `tmux kill-server` in the "your commands" pane.
+**Closing the terminal window doesn't stop the simulator.** Run `scripts/start.sh` to get the panes back, then stop it there.
 
 The real work is in `scripts/start_config.sh`, which `start.sh` runs in the "simulator" pane. It takes the same options and also works
 on its own, without panes.
