@@ -1,4 +1,4 @@
-"""Gazebo's sensors, PX4's position and all sensor frames in ROS 2. scripts/start.sh runs this."""
+"""Gazebo's sensors, PX4's position and all sensor frames in ROS 2. scripts/start_config.sh runs this."""
 import os
 
 import yaml

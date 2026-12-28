@@ -1,4 +1,4 @@
-"""For start.sh: where the drone starts in this world, and from where to look at it."""
+"""For start_config.sh: where the drone starts in this world, and from where to look at it."""
 import json
 import math
 import os

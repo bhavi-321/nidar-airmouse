@@ -1,4 +1,4 @@
-"""For start.sh --light: the same drone with smaller and slower camera pictures."""
+"""For start_config.sh --light: the same drone with smaller and slower camera pictures."""
 import sys
 import xml.etree.ElementTree as ET
 
