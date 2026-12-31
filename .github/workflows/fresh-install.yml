@@ -35,7 +35,7 @@ jobs:
         run: |
           sudo apt-get install -y xvfb >/dev/null
           xvfb-run -a -s "-screen 0 1280x720x24" scripts/start_config.sh >logs/start.log 2>&1 &
-          for _ in $(seq 300); do grep -qE "READY|ERROR" logs/start.log && break; sleep 1; done; cat logs/start.log; grep -q READY logs/start.log
+          for _ in $(seq 600); do grep -qE "READY|ERROR" logs/start.log && break; sleep 1; done; cat logs/start.log; grep -q READY logs/start.log
           source env.sh
           sleep 15
           python scripts/test_sim.py
