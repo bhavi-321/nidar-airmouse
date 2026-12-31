@@ -20,7 +20,8 @@ TOPICS = [('/fmu/out/vehicle_status', px4.VehicleStatus, 1), ('/fmu/out/vehicle_
           ('/mtf01/range', s.Range, 50), ('/nidar/odom', Odometry, 100), ('/scan', s.LaserScan, 10),
           ('/oakd/rgb/image_raw', s.Image, 30), ('/oakd/rgb/camera_info', s.CameraInfo, 30), ('/oakd/depth/image_raw', s.Image, 15),
           ('/oakd/depth/points', s.PointCloud2, 15)]
-if (pathlib.Path(__file__).parent.parent / 'logs' / 'light.sdf').exists():       # start.sh --light
+LIGHT = (pathlib.Path(__file__).parent.parent / 'logs' / 'light.sdf').exists()       # start.sh --light
+if LIGHT:
     TOPICS = [(t, m, 5 if t.startswith('/oakd') else r) for t, m, r in TOPICS]
 FRAMES = ['rplidar_link', 'oakd_link', 'oakd_rgb_optical_frame', 'flow_link', 'lidar_sensor_link']
 
@@ -58,7 +59,8 @@ for frame in ['base_link'] + FRAMES:
     print(f"{'ok   ' if ok else 'WRONG'} frame odom -> {frame}")
 print(f'\nsimulator speed: {100 * speed:.0f} % of real time')
 if speed < 0.6:
-    print('TOO SLOW: use scripts/start.sh --light without --rviz, and close other programs')
-bad += speed < 0.5
+    print('SLOW: use scripts/start.sh --light without --rviz, or with --no-window, and close other programs.\n'
+          "Your own nodes must follow the simulator's clock then (use_sim_time), like examples/hover.py")
+bad += speed < (0.1 if LIGHT else 0.5)
 print('Everything arrives.' if not bad else f'{bad} problem(s). See logs/sensors.log and logs/px4.log')
 sys.exit(1 if bad else 0)

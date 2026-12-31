@@ -15,6 +15,7 @@ import rclpy
 from px4_msgs.msg import (FailsafeFlags, OffboardControlMode, TrajectorySetpoint, VehicleCommand, VehicleLandDetected, VehicleLocalPosition,
                           VehicleStatus)
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.signals import SignalHandlerOptions
 
@@ -29,7 +30,8 @@ def topic(direction, name, msg):
 
 class Hover(Node):
     def __init__(self):
-        super().__init__('hover')
+        # the simulator's clock instead of the computer's: on a slow computer the drone needs longer, but flies the same
+        super().__init__('hover', parameter_overrides=[Parameter('use_sim_time', value=True)])
         self.position = self.status = self.landed = self.flags = self.target = None
         for name, msg, field in (('vehicle_local_position', VehicleLocalPosition, 'position'), ('vehicle_status', VehicleStatus, 'status'),
                                  ('vehicle_land_detected', VehicleLandDetected, 'landed'), ('failsafe_flags', FailsafeFlags, 'flags')):
@@ -61,13 +63,28 @@ class Hover(Node):
         on = [f for f in self.flags.get_fields_and_field_types() if getattr(self.flags, f) is True and f not in ignore]
         return '. PX4 reports: ' + (', '.join(on) or 'nothing special, see logs/px4.log')
 
+    def now(self):
+        return self.get_clock().now().nanoseconds * 1e-9        # 0 until the simulator sends its time
+
+    def wait_for_simulator(self):
+        end = time.monotonic() + 20
+        while not self.now() and time.monotonic() < end:
+            rclpy.spin_once(self, timeout_sec=0.05)
+        return self.now() > 0
+
     def wait(self, condition, seconds, repeat=None):
         """Keep going until condition() is true. repeat: a command to send again every second."""
-        end, again = time.monotonic() + seconds, 0.0
-        while time.monotonic() < end:
-            if repeat and time.monotonic() > again:
+        last, moved = self.now(), time.monotonic()
+        end, again = last + seconds, 0.0
+        while self.now() < end:
+            if self.now() != last:
+                last, moved = self.now(), time.monotonic()
+            elif time.monotonic() - moved > 10:
+                print('the simulator stands still')
+                return False
+            if repeat and self.now() > again:
                 repeat()
-                again = time.monotonic() + 1.0
+                again = self.now() + 1.0
             rclpy.spin_once(self, timeout_sec=0.05)
             if condition():
                 return True
@@ -93,10 +110,10 @@ class Hover(Node):
 def main():
     rclpy.init(signal_handler_options=SignalHandlerOptions.NO)      # Ctrl+C must land, not cut the connection
     n = Hover()
+    if not n.wait_for_simulator():
+        sys.exit('no simulator found: is scripts/start.sh running, and did you source env.sh? This example is for the simulator only')
     if not n.wait(lambda: n.position and n.status and n.landed and n.flags, 10):
-        sys.exit('no data from PX4: is scripts/start.sh running, and did you source env.sh?')
-    if not n.wait(lambda: n.count_publishers('/clock') > 0, 10):
-        sys.exit('no simulator found. This example is for the simulator only')
+        sys.exit('no data from PX4. See logs/px4.log and logs/agent.log')
     p = n.position
     n.target = (p.x, p.y, p.z, p.heading)
     n.wait(lambda: False, 1.0)                                      # PX4 wants to see targets before offboard mode

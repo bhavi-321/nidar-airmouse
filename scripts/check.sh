@@ -7,6 +7,9 @@ bad() { printf '  \033[31mWRONG\033[0m %s\n' "$*"; BAD=$((BAD + 1)); }
 note() { printf '  \033[33mnote\033[0m  %s\n' "$*"; }
 same() { if [ "$2" = "$3" ]; then ok "$1 $2"; else bad "$1: ${2:-missing}, expected $3"; fi; }
 IN_TERMINAL=$AMENT_PREFIX_PATH
+MEM=$(awk '/MemTotal/ {print int($2 / 1000000 + 0.5)}' /proc/meminfo)
+note "this computer: $(uname -m), $(nproc) processor cores, $MEM GB of memory$(is_vm && echo ", virtual machine ($(systemd-detect-virt --vm))")"
+[ "$MEM" -ge 7 ] || note "less than 8 GB of memory: the simulator may be slow or stop. Give a virtual machine 8 GB, better 10 GB"
 source env.sh >/dev/null 2>&1
 same "Ubuntu" "$(. /etc/os-release; echo "$VERSION_ID")" "$UBUNTU_VERSION"
 M=$(apt_missing | paste -sd' '); if [ -z "$M" ]; then ok "Ubuntu and ROS packages"; else bad "packages missing: $M"; fi
@@ -35,7 +38,10 @@ P
 W=$(python -c 'import numpy, cv2, cv_bridge, rclpy, px4_msgs.msg, pymavlink' 2>&1 | tail -1); if [ -z "$W" ]; then ok "Python imports (numpy, OpenCV, cv_bridge, rclpy, px4_msgs)"; else bad "Python imports: $W"; fi
 same "ROS 2 network" "$ROS_AUTOMATIC_DISCOVERY_RANGE" LOCALHOST
 F=$(df -BG --output=avail . | tail -1 | tr -dc 0-9); if [ "$F" -ge 5 ]; then ok "$F GB of disk free"; else bad "only $F GB of disk free"; fi
-if nvidia-smi -L >/dev/null 2>&1; then ok "NVIDIA GPU usable"; elif lspci | grep -qi nvidia; then bad "this computer has an NVIDIA card, but its driver doesn't work (README, section 7)"
+L=$(du -sm "$PX4_BUILD/rootfs/log" 2>/dev/null | cut -f1); [ "${L:-0}" -lt 2000 ] || note "PX4's flight logs take $((L / 1000)) GB. Delete the ones you don't need: $PX4_BUILD/rootfs/log"
+if nvidia-smi -L >/dev/null 2>&1; then ok "NVIDIA GPU usable"
+elif is_vm; then note "virtual machine: scripts/start.sh draws without a graphics card, and uses small camera pictures"
+elif lspci 2>/dev/null | grep -qi nvidia; then bad "this computer has an NVIDIA card, but its driver doesn't work (README, section 7)"
 else note "no NVIDIA card: use scripts/start.sh --light if the simulator is slow"; fi
 case "$IN_TERMINAL" in *px4_msgs*) case "$IN_TERMINAL" in *"$ROOT/install"*) ;; *) note "your ~/.bashrc loads another px4_msgs. env.sh removes it, but source env.sh in EVERY terminal";; esac;; esac
 echo

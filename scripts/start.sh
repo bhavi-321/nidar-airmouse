@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts the simulation in tmux panes, with the logs live beside it. All options are in start_config.sh:
-#   scripts/start.sh [WORLD] [--rviz] [--light] [--qgc]
+#   scripts/start.sh [WORLD] [--rviz] [--light] [--qgc] [--no-window] [--software | --gpu]
 source "$(dirname "$0")/common.sh"; cd "$ROOT" || exit 1
 command -v tmux >/dev/null || die "tmux is missing: run ./install.sh"
 unset TMUX

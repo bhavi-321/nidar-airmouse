@@ -16,26 +16,24 @@ One setup for everybody: the same versions, the same simulated drone, the same c
 
 ## 1. Install
 
-**You need:** a computer with Ubuntu 24.04 (not a virtual machine: Gazebo needs the graphics card), 8 GB of memory
-(16 GB is better), 15 GB of free disk space, and access to this repository.
+**You need:** a computer with Ubuntu 24.04, 8 GB of memory (16 GB is better) and 15 GB of free disk space. An NVIDIA card makes
+the simulator faster, but it works without one. **On a Mac,** first do [Mac: Ubuntu in a virtual machine](#mac-ubuntu-in-a-virtual-machine).
 
-**Step 1. Get access to GitHub on your computer** (once per computer):
-
-```bash
-sudo apt install -y git gh
-gh auth login          # GitHub.com > HTTPS > Yes > Login with a web browser
-```
-
-**Step 2. Download and install:**
+**Step 1. Download and install.** Type this in a terminal in Ubuntu:
 
 ```bash
-gh repo clone bhavi-321/nidar-airmouse ~/nidar-airmouse
+sudo apt update && sudo apt install -y git
+git clone https://github.com/bhavi-321/nidar-airmouse.git ~/nidar-airmouse
 cd ~/nidar-airmouse
 ./install.sh
 ```
 
-It asks for your password once, for the Ubuntu packages. Everything else goes into this folder. If it stops with an error, fix the
-cause and run it again: finished steps are skipped.
+If `git clone` asks for a user name, the repository is private: do "Once" in [section 6](#6-working-together-with-git) first.
+
+The installer asks for your password at the start, for the Ubuntu packages. Everything else goes into this folder.
+
+**If it stops, run `./install.sh` again.** It goes on where it stopped. Downloads that break off are repeated by themselves, several times.
+Only if it stops at the same place twice, look into [section 7](#7-when-something-goes-wrong).
 
 | Step | What it does | Where |
 |---|---|---|
@@ -47,18 +45,42 @@ cause and run it again: finished steps are skipped.
 | 6 | Checks everything | |
 
 The folder takes about 3 GB when finished, and ROS and Gazebo several GB more. The first installation took 51 minutes on a
-12-core laptop with ROS and Gazebo already installed. Most of it depends on your internet connection.
+12-core laptop with ROS and Gazebo already installed, and about 20 minutes on GitHub's test computers with 4 cores and a very fast line.
+Most of it depends on your internet connection.
 
 Options: `--no-apt` skips step 1. `--ml` adds PyTorch and YOLO for NVIDIA cards (about 6 GB more). `JOBS=2 ./install.sh` uses less
 memory while building.
 
 **Already have PX4 or another ROS workspace?** Leave it as it is. This setup doesn't touch or use it.
 
-**Step 3. Check,** any time you are unsure whether your computer is like everybody else's:
+**Step 2. Check,** any time you are unsure whether your computer is like everybody else's:
 
 ```bash
 scripts/check.sh
 ```
+
+### Mac: Ubuntu in a virtual machine
+
+This also works for a virtual machine on Windows. There, start with point 3 and take the normal Ubuntu 24.04 desktop image.
+
+1. Install a program for virtual machines, for example [UTM](https://getutm.app) (free).
+2. Download **Ubuntu 24.04 desktop** as an `.iso` file, not Ubuntu Server and not a newer Ubuntu. Which one? Look at Apple menu > About This Mac:
+   - Chip **Apple** M1 or newer: `ubuntu-24.04.x-desktop-arm64.iso` from
+     [cdimage.ubuntu.com](https://cdimage.ubuntu.com/releases/noble/release/)
+   - Processor **Intel**: the normal image from [releases.ubuntu.com](https://releases.ubuntu.com/noble/)
+3. Make a new virtual machine with this file. In UTM: *Virtualize* (not *Emulate*, that is many times slower) > *Linux*. Give it:
+
+   | | At least | Better |
+   |---|---|---|
+   | Memory | 8 GB | 10 GB or more, but leave 6 GB for the Mac |
+   | Processor cores | 4 | 6 |
+   | Disk | 50 GB | 64 GB |
+
+4. Install Ubuntu in it, restart, open a terminal **in Ubuntu**, and go on with step 1 above. Not in the Mac's own terminal.
+
+In a virtual machine `scripts/start.sh` lets the processor draw all pictures, so that Gazebo doesn't depend on the graphics of the
+virtual machine. That is slower: with 4 cores of a laptop the simulator ran at about half of real time, and faster with `--no-window`.
+The drone flies the same, it only takes longer. If your virtual machine has good 3D graphics, you can try `scripts/start.sh --gpu`.
 
 ## 2. First flight
 
@@ -88,13 +110,15 @@ You are set up. To stop everything, click the bottom left pane and type `tmux ki
 | `scripts/start.sh nidar_sensor_lab --rviz` | a room with walls, and all sensors shown in RViz |
 | `scripts/start.sh nidar_practice --rviz` | a small maze, 5 x 5 m, with one person |
 | `scripts/start.sh nidar_maze --rviz` | the maze, 15 x 15 m, with six people |
-| `scripts/start.sh --light` | smaller, slower camera pictures, for computers without an NVIDIA card |
+| `scripts/start.sh --light` | smaller, slower camera pictures and no shadows, for computers without an NVIDIA card. A virtual machine does this by itself |
+| `scripts/start.sh --no-window` | without Gazebo's window: faster. Good together with `--rviz` |
+| `scripts/start.sh --software` | the processor draws everything. For computers whose graphics card makes problems. Best with `--light` |
 | `scripts/start.sh --qgc` | when you use QGroundControl: start this first, then open QGroundControl |
 | `scripts/build.sh` | build after changing or adding a package. Then `source env.sh` again |
 | `scripts/px4.sh param show EKF2_OF_CTRL` | read a PX4 parameter. Any other PX4 command works the same way |
 | `scripts/check.sh` | is my computer set up correctly? |
 
-`--rviz`, `--light` and `--qgc` work with every world and can be combined. Stop the simulator before you start another world.
+These options work with every world and can be combined. Stop the simulator before you start another world.
 
 **The panes.** `start.sh` uses tmux to show the logs live while the simulator runs:
 
@@ -147,7 +171,8 @@ Five things that cost everybody an afternoon once:
   for it.
 - **PX4 topics need "best effort".** Use `qos_profile_sensor_data` when you subscribe, otherwise nothing arrives.
 - **PX4 uses other axes than ROS.** PX4: x north, y east, **z down**. ROS: x east, y north, z up. `nidar_sim.frames` converts.
-- **Use simulated time** in nodes that use sensor data: `--ros-args -p use_sim_time:=true`.
+- **Use simulated time** in all your nodes: `--ros-args -p use_sim_time:=true`, or like `hover.py`. On a slow computer one simulated second
+  takes longer than a real one. With `time.time()` or `time.sleep()` your drone then flies differently on every computer.
 - **Don't trust PX4's height above rubble.** At its edge PX4 believes wrong distances to the floor and keeps the error: in our flights up to
   73 cm, once into the roof net of the maze. Compare it with the raw distance in `/fmu/out/distance_sensor`.
 
@@ -172,6 +197,8 @@ A new Python package goes into `config/requirements.txt` with its exact version,
 Once:
 
 ```bash
+sudo apt install -y gh
+gh auth login          # GitHub.com > HTTPS > Yes > Login with a web browser
 git config --global user.name "Your Name"
 git config --global user.email "the email of your GitHub account"
 ```
@@ -202,9 +229,15 @@ Run `scripts/check.sh` first. Then:
 
 | You see | Do this |
 |---|---|
+| `THESE PACKAGES DO NOT MATCH THE HASHES` during the installation | A download broke off. Nobody changed the packages, and your computer is fine. Get the newest version with `git pull`, then `./install.sh` again |
+| `RPC failed`, `early EOF`, `Connection reset`, `Could not resolve host`, `No matching distribution found` | The internet connection. `./install.sh` again, it keeps what it has. If it happens again and again, try another network, for example your phone's |
+| `Permission denied` after typing the name of a `.log` file | A log is a text to read, not a program: `less logs/install_pip.log`. Leave with `q` |
+| `Release file ... is not valid yet`, or `certificate` errors | The clock is wrong, often after a virtual machine slept: `sudo systemctl restart systemd-timesyncd`, wait a moment, look at `date` |
+| `Could not get lock /var/lib/dpkg/lock` | Ubuntu is updating itself. The installer waits up to 10 minutes. Then run it again |
+| `no space left`, `only ... GB free` | Make the disk of the virtual machine bigger, or delete PX4's flight logs: `rm -r deps/PX4-Autopilot/build/px4_sitl_default/rootfs/log` |
 | `PX4 gives no position: starting it again` | Nothing. PX4 1.17 sometimes gets stuck while starting, and the script repeats it |
 | `/fmu/out/battery_status` stops, PX4 says `Battery unhealthy` | Restart the simulator. A timer inside PX4's simulator sometimes hangs |
-| `test_sim.py`: `WRONG /oakd/rgb/image_raw`, about half the pictures | Start without `--rviz` for this test: both together are a lot of data |
+| `test_sim.py`: `WRONG /oakd/rgb/image_raw`, only some of the pictures | `source env.sh` in **both** terminals: it gives ROS 2 enough memory for pictures ([config/fastdds.xml](config/fastdds.xml)). Then close other programs |
 | `already running` | The simulator still runs, maybe without a window. `scripts/start.sh` without options shows it |
 | `port 8888 is in use` | An agent from another project is running. Close it |
 | `another PX4 simulator is running` | Close it. If no window is left: `pkill -x px4` |
@@ -213,8 +246,9 @@ Run `scripts/check.sh` first. Then:
 | `PX4 is not ready to arm` | The message lists PX4's reasons. Restart the simulator if the drone lies on its side |
 | `package 'my_package' not found` | `scripts/build.sh`, then `source env.sh` |
 | `_ARRAY_API not found`, `numpy` errors | You are not in the environment: `source env.sh` |
-| The computer freezes or `Killed` during the installation | Too little memory: `JOBS=2 ./install.sh` |
-| `TOO SLOW`, the simulator crawls | `scripts/start.sh --light`, without `--rviz`, and close other programs |
+| The computer freezes or `Killed` during the installation | Too little memory: `JOBS=2 ./install.sh`. In a virtual machine: shut it down and give it more |
+| `SLOW`, the simulator crawls | `scripts/start.sh --light`, without `--rviz`, or with `--no-window`, and close other programs |
+| Gazebo's window stays black or closes, `Segmentation fault` in `logs/gazebo.log` | `scripts/start.sh --software --light` |
 | `its driver doesn't work` (NVIDIA) | Often after an Ubuntu update. `sudo apt update && sudo apt full-upgrade`, then restart. Still broken: `sudo ubuntu-drivers install`, then restart |
 | Teammates can't see my topics | Intended: every simulation stays on its own computer, so nobody flies somebody else's drone |
 
@@ -229,7 +263,7 @@ When you ask for help, send the output of `scripts/check.sh` and the last lines 
 versions.env            the team's versions, in one place
 install.sh              installs everything
 env.sh                  the environment for a terminal
-config/                 package lists
+config/                 package lists, and ROS 2's settings for big messages
 patches/                our one change to PX4: it also sends the MTF-01's raw data
 scripts/                start (start.sh runs start_config.sh), build, check, test
 examples/hover.py       a complete small flight
@@ -252,10 +286,13 @@ Why some things are the way they are:
 - **`env.sh` removes other ROS workspaces** that `~/.bashrc` may load. A second `px4_msgs` causes errors that are hard to find.
 - **The agent's libraries are pinned.** On its own, version 3.0.1 downloads the newest Fast-DDS of the day, which failed to build on
   17 December 2026.
+- **ROS 2 gets more shared memory** ([config/fastdds.xml](config/fastdds.xml)). Without it, one to two thirds of the camera pictures got lost.
 - **PX4 and Gazebo start without the ROS environment,** because ROS brings its own copy of Gazebo's libraries.
 - **apt packages can't be pinned.** ROS and Gazebo packages are the newest Jazzy and Harmonic builds.
 
-**GitHub > Actions > fresh install** runs `install.sh` on an empty Ubuntu computer. Run it after changing a version.
+**GitHub > Actions > fresh install** runs `install.sh` on two empty Ubuntu computers, one with an Intel or AMD processor and one with ARM,
+like a virtual machine on a new Mac. Then it starts the simulator, tests the sensors and flies `hover.py`. It runs by itself for every
+pull request that changes the setup. Merge only when both are green.
 
 ## 9. The real drone
 
