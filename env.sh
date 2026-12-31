@@ -16,3 +16,4 @@ export PATH="$NIDAR_WS/deps/agent/bin:$PATH"
 
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST      # this computer only, not everybody on the Wi-Fi
 export GZ_IP=127.0.0.1 GZ_PARTITION=nidar           # the same for Gazebo
+export FASTRTPS_DEFAULT_PROFILES_FILE="$NIDAR_WS/config/fastdds.xml"        # otherwise many camera pictures get lost

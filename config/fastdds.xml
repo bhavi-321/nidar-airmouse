@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- How ROS 2 programs on one computer exchange messages. env.sh switches it on.
+     The normal shared memory has 0.5 MB, but one camera picture has 0.7 to 2.8 MB: up to 60 % of the pictures got lost. Now 16 MB per program. -->
+<dds xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <profiles>
+    <transport_descriptors>
+      <transport_descriptor><transport_id>shm</transport_id><type>SHM</type><segment_size>16777216</segment_size></transport_descriptor>
+      <transport_descriptor><transport_id>udp</transport_id><type>UDPv4</type></transport_descriptor>
+    </transport_descriptors>
+    <participant profile_name="nidar" is_default_profile="true">
+      <rtps>
+        <userTransports><transport_id>shm</transport_id><transport_id>udp</transport_id></userTransports>
+        <useBuiltinTransports>false</useBuiltinTransports>
+      </rtps>
+    </participant>
+  </profiles>
+</dds>

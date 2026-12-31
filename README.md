@@ -237,7 +237,7 @@ Run `scripts/check.sh` first. Then:
 | `no space left`, `only ... GB free` | Make the disk of the virtual machine bigger, or delete PX4's flight logs: `rm -r deps/PX4-Autopilot/build/px4_sitl_default/rootfs/log` |
 | `PX4 gives no position: starting it again` | Nothing. PX4 1.17 sometimes gets stuck while starting, and the script repeats it |
 | `/fmu/out/battery_status` stops, PX4 says `Battery unhealthy` | Restart the simulator. A timer inside PX4's simulator sometimes hangs |
-| `test_sim.py`: `few /oakd/rgb/image_raw` | The computer is busy, and some pictures get lost. Everything else works. Start without `--rviz`, or with `--no-window` |
+| `test_sim.py`: `WRONG /oakd/rgb/image_raw`, only some of the pictures | `source env.sh` in **both** terminals: it gives ROS 2 enough memory for pictures ([config/fastdds.xml](config/fastdds.xml)). Then close other programs |
 | `already running` | The simulator still runs, maybe without a window. `scripts/start.sh` without options shows it |
 | `port 8888 is in use` | An agent from another project is running. Close it |
 | `another PX4 simulator is running` | Close it. If no window is left: `pkill -x px4` |
@@ -263,7 +263,7 @@ When you ask for help, send the output of `scripts/check.sh` and the last lines 
 versions.env            the team's versions, in one place
 install.sh              installs everything
 env.sh                  the environment for a terminal
-config/                 package lists
+config/                 package lists, and ROS 2's settings for big messages
 patches/                our one change to PX4: it also sends the MTF-01's raw data
 scripts/                start (start.sh runs start_config.sh), build, check, test
 examples/hover.py       a complete small flight
@@ -286,6 +286,7 @@ Why some things are the way they are:
 - **`env.sh` removes other ROS workspaces** that `~/.bashrc` may load. A second `px4_msgs` causes errors that are hard to find.
 - **The agent's libraries are pinned.** On its own, version 3.0.1 downloads the newest Fast-DDS of the day, which failed to build on
   17 December 2026.
+- **ROS 2 gets more shared memory** ([config/fastdds.xml](config/fastdds.xml)). Without it, one to two thirds of the camera pictures got lost.
 - **PX4 and Gazebo start without the ROS environment,** because ROS brings its own copy of Gazebo's libraries.
 - **apt packages can't be pinned.** ROS and Gazebo packages are the newest Jazzy and Harmonic builds.
 
