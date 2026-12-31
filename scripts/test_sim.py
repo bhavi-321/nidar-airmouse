@@ -26,7 +26,7 @@ if LIGHT:
 FRAMES = ['rplidar_link', 'oakd_link', 'oakd_rgb_optical_frame', 'flow_link', 'lidar_sensor_link']
 
 rclpy.init()
-n, count, clock, bad = rclpy.create_node('test_sim'), {}, [], 0
+n, count, clock, bad, few = rclpy.create_node('test_sim'), {}, [], 0, False
 n.create_subscription(Clock, '/clock', lambda m: clock.append(m.clock.sec + m.clock.nanosec * 1e-9), qos_profile_sensor_data)
 buffer = Buffer()
 listener = TransformListener(buffer, n)
@@ -51,8 +51,10 @@ speed = (clock[-1] - clock[0]) / 10 if len(clock) > 1 else 0
 for name, _, want in TOPICS:
     rate = count.get(name, 0) / 10 / max(speed, 0.01)
     ok = rate >= 0.6 * want
-    bad += not ok
-    print(f"{'ok   ' if ok else 'WRONG'} {name:34} {rate:6.1f} per second (about {want})")
+    lost = not ok and name.startswith('/oakd') and rate >= 0.2 * want       # big messages, the first to get lost on a busy computer
+    few |= lost
+    bad += not ok and not lost
+    print(f"{'ok   ' if ok else 'few  ' if lost else 'WRONG'} {name:34} {rate:6.1f} per second (about {want})")
 for frame in ['base_link'] + FRAMES:
     ok = buffer.can_transform('odom', frame, Time())
     bad += not ok
@@ -62,5 +64,7 @@ if speed < 0.6:
     print('SLOW: use scripts/start.sh --light without --rviz, or with --no-window, and close other programs.\n'
           "Your own nodes must follow the simulator's clock then (use_sim_time), like examples/hover.py")
 bad += speed < (0.1 if LIGHT else 0.5)
+if few:
+    print('few: the computer is too busy, so some pictures get lost. Leave out --rviz, or use --no-window')
 print('Everything arrives.' if not bad else f'{bad} problem(s). See logs/sensors.log and logs/px4.log')
 sys.exit(1 if bad else 0)

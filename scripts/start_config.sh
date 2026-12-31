@@ -3,7 +3,7 @@
 #   scripts/start.sh [WORLD] [--rviz] [--light] [--qgc] [--no-window] [--software | --gpu]
 #     WORLD    nidar_airfield (default), nidar_sensor_lab, nidar_practice or nidar_maze
 #     --rviz   also show the sensors in RViz
-#     --light  smaller camera pictures, 5 per second: for computers without a working NVIDIA card
+#     --light  smaller camera pictures, 5 per second, and no shadows: for computers without a working NVIDIA card
 #     --qgc    you open QGroundControl yourself, so don't start the stand-in ground station
 #     --no-window   don't open Gazebo's window. The simulator runs faster
 #     --software  the processor draws all pictures. Slow, but works everywhere. A virtual machine does this by itself, with --light
@@ -39,7 +39,7 @@ back() {    # back LOG LIST COMMAND: run it in the background, in its own proces
     setsid "$@" </dev/null >"logs/$log.log" 2>&1 9>&- & eval "$var+=($!)"
 }
 
-# The graphics of virtual machines (UTM, VMware, Parallels, VirtualBox) are too old for Gazebo's cameras, or crash. The processor can do it, too
+# Every virtual machine has different graphics, many without the OpenGL that Gazebo's cameras need. The processor can draw, too
 if [ -z "$GPU" ] && is_vm; then SOFTWARE=1; LIGHT=1; fi
 export QT_QPA_PLATFORM=xcb      # RViz and Gazebo don't draw their 3D picture under Wayland, Ubuntu's normal desktop
 if [ -n "$SOFTWARE" ]; then
@@ -62,7 +62,7 @@ ln -sf "$ROOT/sim/airframes/$AIRFRAME" "$PX4_BUILD/etc/init.d-posix/airframes/$A
 read -r PX PY QZ QW VIEW < <(python scripts/world_pose.py "sim/worlds/$WORLD.json")
 
 WORLD_SDF="sim/worlds/$WORLD.sdf"
-if [ -n "$LIGHT" ]; then sed -E 's|<(cast_shadows)>(true\|1)<|<\1>false<|; s|<(shadows)>(true\|1)<|<\1>false<|' "$WORLD_SDF" >logs/world.sdf; WORLD_SDF=logs/world.sdf; fi
+if [ -n "$LIGHT" ]; then sed -E 's#<(cast_shadows|shadows)>(true|1)<#<\1>false<#g' "$WORLD_SDF" >logs/world.sdf; WORLD_SDF=logs/world.sdf; fi
 
 start_sim() {
     SIM=()

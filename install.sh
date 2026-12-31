@@ -37,7 +37,7 @@ elif [ -z "$APT" ]; then echo "skipped (--no-apt). Missing:" $MISSING
 else
     need_space 15
     if ! apt-cache policy ros-jazzy-desktop 2>/dev/null | grep -q packages.ros.org; then     # docs.ros.org/en/jazzy
-        retry 3 apt_get update; retry 3 apt_get install -y curl software-properties-common; sudo add-apt-repository -y universe
+        retry 3 apt_get update; retry 3 apt_get install -y curl software-properties-common; retry 3 sudo add-apt-repository -y universe
         v=$(fetch -I -o /dev/null -w '%{url_effective}' https://github.com/ros-infrastructure/ros-apt-source/releases/latest) || die "cannot reach GitHub"
         v=${v##*/}
         fetch -o "$LOGS/ros2-apt-source.deb" "https://github.com/ros-infrastructure/ros-apt-source/releases/download/$v/ros2-apt-source_$v.noble_all.deb"
