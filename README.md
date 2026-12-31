@@ -230,7 +230,7 @@ Run `scripts/check.sh` first. Then:
 | You see | Do this |
 |---|---|
 | `THESE PACKAGES DO NOT MATCH THE HASHES` during the installation | A download broke off. Nobody changed the packages, and your computer is fine. Get the newest version with `git pull`, then `./install.sh` again |
-| `RPC failed`, `early EOF`, `Connection reset`, `Could not resolve host` | The internet connection. `./install.sh` again, it keeps what it has. If it happens again and again, try another network, for example your phone's |
+| `RPC failed`, `early EOF`, `Connection reset`, `Could not resolve host`, `No matching distribution found` | The internet connection. `./install.sh` again, it keeps what it has. If it happens again and again, try another network, for example your phone's |
 | `Permission denied` after typing the name of a `.log` file | A log is a text to read, not a program: `less logs/install_pip.log`. Leave with `q` |
 | `Release file ... is not valid yet`, or `certificate` errors | The clock is wrong, often after a virtual machine slept: `sudo systemctl restart systemd-timesyncd`, wait a moment, look at `date` |
 | `Could not get lock /var/lib/dpkg/lock` | Ubuntu is updating itself. The installer waits up to 10 minutes. Then run it again |

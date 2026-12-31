@@ -23,8 +23,8 @@ run() {
     local log="$LOGS/install_$1.log"; shift
     "$@" >"$log" 2>&1 && return
     tail -25 "$log"
-    grep -qE "DO NOT MATCH THE HASHES|IncompleteRead|Connection (broken|reset|timed out)|Could not resolve|early EOF|RPC failed|TLS connection" "$log" &&
-        echo "This looks like a bad internet connection: a download broke off. Nothing is wrong with your computer."
+    grep -qiE "do not match the hashes|incompleteread|connection (broken|reset|timed out)|failed to (establish|connect)|could not resolve|name resolution|early eof|rpc failed|tls connection" "$log" &&
+        echo "This looks like the internet connection: it is bad, or was away. Nothing is wrong with your computer."
     die "this step failed. Run ./install.sh again: it goes on where it stopped. The whole log:   less $log"
 }
 apt_get() { sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 -o Acquire::Retries=5 "$@"; }       # a new Ubuntu updates itself first: wait for it
