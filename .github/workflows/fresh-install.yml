@@ -1,20 +1,45 @@
-# Installs everything on an empty Ubuntu 24.04 computer, to prove that the README still works.
-# Start it by hand: GitHub > Actions > fresh install > Run workflow. Do it after every change to versions.env.
+# Installs everything on empty Ubuntu 24.04 computers and flies once in the simulator, to prove that the README still works.
+# Runs by itself for every pull request that changes the setup. By hand: GitHub > Actions > fresh install > Run workflow.
+# Both computers are virtual machines without a graphics card. "arm" is what a virtual machine on a Mac with an Apple chip has.
 name: fresh install
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [install.sh, env.sh, versions.env, 'config/**', 'patches/**', 'scripts/**', 'sim/**', 'src/**', 'examples/**', '.github/workflows/**']
 permissions:
   contents: read
+concurrency:
+  group: fresh-install-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   install:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: intel, computer: ubuntu-24.04}
+          - {name: arm, computer: ubuntu-24.04-arm}
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.computer }}
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - name: Make room
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - run: ./install.sh
+      - name: A second time, everything is there already
+        run: ./install.sh --no-apt
       - name: Unit tests
         run: source env.sh && python -m pytest -q src/nidar_sim/test
+      - name: Start the simulator, look at every sensor, fly
+        run: |
+          sudo apt-get install -y xvfb >/dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" scripts/start_config.sh >logs/start.log 2>&1 &
+          for _ in $(seq 300); do grep -qE "READY|ERROR" logs/start.log && break; sleep 1; done; cat logs/start.log; grep -q READY logs/start.log
+          source env.sh
+          sleep 15
+          python scripts/test_sim.py
+          python examples/hover.py
       - name: Logs
         if: failure()
         run: tail -n 60 logs/*.log

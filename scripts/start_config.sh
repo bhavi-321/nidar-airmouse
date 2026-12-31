@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Used by start.sh: starts Gazebo, PX4, the agent and the sensors in ROS 2. Also works alone, without panes. Ctrl+C stops everything.
-#   scripts/start.sh [WORLD] [--rviz] [--light] [--qgc]
+#   scripts/start.sh [WORLD] [--rviz] [--light] [--qgc] [--software | --gpu]
 #     WORLD    nidar_airfield (default), nidar_sensor_lab, nidar_practice or nidar_maze
 #     --rviz   also show the sensors in RViz
 #     --light  smaller camera pictures, 5 per second: for computers without a working NVIDIA card
 #     --qgc    you open QGroundControl yourself, so don't start the stand-in ground station
+#     --software  the processor draws all pictures. Slow, but works everywhere. A virtual machine does this by itself, with --light
+#     --gpu       in a virtual machine: use its own graphics after all, and the full pictures
 source "$(dirname "$0")/common.sh"; cd "$ROOT" || exit 1
-WORLD=nidar_airfield; RVIZ=false; QGC=; LIGHT=
-for a in "$@"; do case "$a" in --rviz) RVIZ=true;; --light) LIGHT=1;; --qgc) QGC=1;; -*) sed -n 2,7p "$0"; exit 1;; *) WORLD=$a;; esac; done
+WORLD=nidar_airfield; RVIZ=false; QGC=; LIGHT=; SOFTWARE=; GPU=
+for a in "$@"; do case "$a" in --rviz) RVIZ=true;; --light) LIGHT=1;; --qgc) QGC=1;; --software) SOFTWARE=1;; --gpu) GPU=1;; -*) sed -n 2,9p "$0"; exit 1;; *) WORLD=$a;; esac; done
 [ -f "sim/worlds/$WORLD.sdf" ] || die "no world '$WORLD'. There are: $(cd sim/worlds && echo *.sdf | sed 's/\.sdf//g')"
 [ -x "$PX4_BUILD/bin/px4" ] && [ -x "$AGENT_DIR/bin/MicroXRCEAgent" ] || die "not installed yet: run ./install.sh"
 source env.sh
@@ -34,8 +36,15 @@ back() {    # back LOG LIST COMMAND: run it in the background, in its own proces
     setsid "$@" </dev/null >"logs/$log.log" 2>&1 9>&- & eval "$var+=($!)"
 }
 
+# The graphics of virtual machines (UTM, VMware, Parallels, VirtualBox) are too old for Gazebo's cameras, or crash. The processor can do it, too
+if [ -z "$GPU" ] && is_vm; then SOFTWARE=1; LIGHT=1; fi
+export QT_QPA_PLATFORM=xcb      # RViz and Gazebo don't draw their 3D picture under Wayland, Ubuntu's normal desktop
+if [ -n "$SOFTWARE" ]; then
+    export LIBGL_ALWAYS_SOFTWARE=1 __GLX_VENDOR_LIBRARY_NAME=mesa
+    [ -f /usr/share/glvnd/egl_vendor.d/50_mesa.json ] && export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+    echo "graphics: drawn by the processor, without a graphics card${LIGHT:+. Smaller camera pictures}"
 # Laptops with two GPUs: without this Gazebo renders the cameras on the slow one
-if nvidia-smi -L >/dev/null 2>&1; then
+elif nvidia-smi -L >/dev/null 2>&1; then
     export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia
     [ -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json ] && export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
 elif [ -z "$LIGHT" ]; then echo "No working NVIDIA card. If the simulator is slow, use --light"
